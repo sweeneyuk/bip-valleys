@@ -1,0 +1,15 @@
+services:
+  bip-valleys:
+    build: .
+    pull_policy: build            # rebuild from the current code on every deploy
+    container_name: bip-valleys
+    environment:
+      SECONDS_PER_GENERATION: "2"
+    ports:
+      - "8787:8787"
+    volumes:
+      - bip-data:/data            # the saved world; Docker creates it
+    restart: unless-stopped
+
+volumes:
+  bip-data:

@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bip Valleys</title><style>
+:root{--bg:#10151f;--card:#182030;--ink:#e8e4d8;--dim:#8b93a7;--a:#f2b45a;--b:#6fd3b5;--c:#c99bf5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:20px 16px 40px}h1{font:600 30px Georgia,serif;margin:0}
+p.sub{color:var(--dim);margin:4px 0 16px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+button{background:var(--card);color:var(--ink);border:1px solid #2d3850;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+button:hover,button.on{border-color:var(--a)}#gen{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:12px;padding:12px}h2{font:600 18px Georgia,serif;margin:0 0 6px}
+canvas{width:100%;display:block;border-radius:8px}
+table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:2px 0}td.w{font-weight:700;text-align:center}td.p{color:var(--dim);text-align:right}
+.low{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px}@media(max-width:760px){.low{grid-template-columns:1fr}}
+#log{max-height:220px;overflow:auto;margin:0;padding:0;list-style:none}#log li{padding:3px 0;border-bottom:1px solid #243049}#log b{color:var(--dim);font-weight:400;margin-right:8px}
+#err{color:#ff8b8b}
+</style></head><body><main>
+<h1>Bip Valleys</h1>
+<p class="sub">Only the speaker can see the food. It makes a noise, and the listener walks where it thinks the noise means. Those who eat have more children. Nobody decides what any word means.</p>
+<div class="bar"><button id="passes"></button><button id="rivals"></button><button id="reset">New world</button><span id="err"></span><span id="gen"></span></div>
+<div class="grid" id="valleys"></div>
+<div class="low"><div class="card"><h2>How often they understand each other</h2><canvas id="chart" width="700" height="220"></canvas></div>
+<div class="card"><h2>Chronicle</h2><ul id="log"></ul></div></div>
+</main><script>
+const $=id=>document.getElementById(id), COL=['#f2b45a','#6fd3b5','#c99bf5'], D=[[0,-1],[1,0],[0,1],[-1,0]], ARROW=['↑ north','→ east','↓ south','← west'];
+let S=null, scenes=[];
+const R=(a,b)=>a+Math.random()*(b-a), pick=n=>Math.random()*n|0;
+for(let v=0;v<3;v++){
+  const el=document.createElement('div');el.className='card';
+  el.innerHTML=`<h2 style="color:${COL[v]}"></h2><canvas width="340" height="300"></canvas><table></table>`;
+  $('valleys').append(el);
+  scenes.push({el,ctx:el.querySelector('canvas').getContext('2d'),dots:Array.from({length:20},()=>({x:R(40,300),y:R(40,260),tx:R(40,300),ty:R(40,260)})),talk:null,next:v*700});
+}
+// one real exchange: two creatures from the server's sample
+function startTalk(sc,v,now){
+  const f=S.folk[v], a=pick(sc.dots.length); let b=pick(sc.dots.length-1); if(b>=a)b++;
+  const s=f[a%f.length], l=f[b%f.length], food=pick(4), word=s.say[food], go=l.hear[word];
+  const L=sc.dots[b]; L.x=Math.min(260,Math.max(80,L.x)); L.y=Math.min(220,Math.max(80,L.y));
+  sc.talk={a,b,food,word,go,t0:now,from:{x:L.x,y:L.y}};
+}
+function draw(now){
+  if(S) scenes.forEach((sc,v)=>{
+    const g=sc.ctx; g.clearRect(0,0,340,300); g.fillStyle='#121a29'; g.fillRect(0,0,340,300);
+    if(!sc.talk&&now>sc.next) startTalk(sc,v,now);
+    const t=sc.talk, k=t?(now-t.t0)/1000:0;
+    sc.dots.forEach((d,i)=>{
+      if(t&&(i===t.a||i===t.b))return;
+      const dx=d.tx-d.x,dy=d.ty-d.y,n=Math.hypot(dx,dy);
+      if(n<2){d.tx=R(20,320);d.ty=R(20,280)}else{d.x+=dx/n*.25;d.y+=dy/n*.25}
+      g.fillStyle=COL[v];g.globalAlpha=.45;g.beginPath();g.arc(d.x,d.y,5,0,7);g.fill();g.globalAlpha=1;
+    });
+    if(t){
+      const A=sc.dots[t.a],B=sc.dots[t.b], move=Math.min(1,Math.max(0,(k-.9)/1.2));
+      B.x=t.from.x+D[t.go][0]*55*move; B.y=t.from.y+D[t.go][1]*55*move;
+      const fx=t.from.x+D[t.food][0]*55, fy=t.from.y+D[t.food][1]*55;
+      g.fillStyle='#ff6f61';g.beginPath();g.arc(fx,fy,6,0,7);g.fill();
+      g.strokeStyle='#ffffff30';g.setLineDash([3,4]);g.beginPath();g.moveTo(A.x,A.y);g.lineTo(t.from.x,t.from.y);g.stroke();g.setLineDash([]);
+      for(const [p,r] of [[A,8],[B,7]]){g.fillStyle=COL[v];g.beginPath();g.arc(p.x,p.y,r,0,7);g.fill()}
+      g.font='bold 16px system-ui';g.textAlign='center';
+      const w=S.words[t.word]+'!', tw=g.measureText(w).width+14, bx=Math.min(336-tw/2,Math.max(tw/2+4,A.x)), by=Math.max(16,A.y-22);
+      g.fillStyle='#e8e4d8';g.beginPath();g.roundRect(bx-tw/2,by-13,tw,22,8);g.fill();g.fillStyle='#10151f';g.fillText(w,bx,by+3);
+      if(k>2.1){const ok=t.go===t.food;g.font='bold 22px system-ui';g.fillStyle=ok?'#8be08b':'#ff8b8b';g.fillText(ok?'✓':'✗',B.x,B.y-14)}
+      if(k>3){sc.talk=null;sc.next=now+400}
+    }
+  });
+  requestAnimationFrame(draw);
+}
+function chart(){
+  const g=$('chart').getContext('2d'),W=700,H=220;g.clearRect(0,0,W,H);g.font='12px system-ui';
+  const y=p=>H-10-p/100*(H-20);
+  for(const p of [25,50,75,100]){g.strokeStyle='#2a3550';g.beginPath();g.moveTo(40,y(p));g.lineTo(W,y(p));g.stroke();g.fillStyle='#8b93a7';g.fillText(p===25?'guess':p+'%',2,y(p)+4)}
+  const h=S.history;
+  for(let v=0;v<3;v++){g.strokeStyle=COL[v];g.lineWidth=2;g.beginPath();h.forEach((r,i)=>{const x=40+i/Math.max(1,h.length-1)*(W-42);i?g.lineTo(x,y(r[v])):g.moveTo(x,y(r[v]))});g.stroke();g.lineWidth=1}
+}
+function show(s){
+  if(S&&S.born!==s.born)scenes.forEach(c=>c.talk=null);
+  S=s;$('err').textContent='';$('gen').textContent='generation '+s.gen.toLocaleString();
+  $('passes').textContent=s.passes?'Close the passes':'Open the passes';$('passes').classList.toggle('on',s.passes);
+  $('rivals').textContent=s.rivals?'Bring back plenty':'Bring hard times (liars)';$('rivals').classList.toggle('on',s.rivals);
+  scenes.forEach((sc,v)=>{
+    sc.el.querySelector('h2').textContent=`${s.names[v]} · ${Math.round(s.understood[v]*100)}% understood`;
+    sc.el.querySelector('table').innerHTML=s.books[v].map((p,d)=>`<tr><td>${ARROW[d]}</td><td class="w">${s.words[p.word]}</td><td class="p">${Math.round(p.agree*100)}% say it</td></tr>`).join('');
+  });
+  $('log').innerHTML=s.chronicle.slice().reverse().map(e=>`<li><b>${e.gen}</b>${e.text}</li>`).join('');
+  chart();
+}
+async function get(url,opt){try{const r=await fetch(url,opt);if(!r.ok)throw 0;show(await r.json())}catch{$('err').textContent='Cannot reach the world'}}
+for(const id of ['passes','rivals','reset'])$(id).onclick=()=>{if(id==='reset'&&!confirm('Wipe this world and its languages?'))return;get('do/'+id,{method:'POST',headers:{'x-bip':'1'}})};
+get('state');setInterval(()=>get('state'),2000);requestAnimationFrame(draw);
+</script></body></html>
