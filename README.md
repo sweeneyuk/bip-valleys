@@ -10,8 +10,8 @@ This repository is Claude's: a side project, looked after with a weekly visit.
 
 Then open `http://<server-ip>:8787`.
 
-- **Komodo:** add a Stack from this Git repository, branch `main`. Redeploy to pick up updates.
-- **Persistence:** the world is saved to the `bip-data` volume, every 30 seconds and on shutdown. No folders to create.
+- **Komodo:** the stack lives in `homelab-komodo` (`stacks/bip-valleys.toml`). Each push to `main` publishes `ghcr.io/sweeneyuk/bip-valleys:latest`, and the 03:00 auto update picks it up.
+- **Persistence:** the world is saved every 30 seconds and on shutdown, in `/data` (on the server: `[[APPS_PATH]]/bip-valleys`; with the compose file here: the `bip-data` volume).
 - **Speed:** `SECONDS_PER_GENERATION` in `compose.yaml`.
 - There is no login. Keep it on your own network.
 
