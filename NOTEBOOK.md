@@ -36,3 +36,6 @@ Method: 100 worlds, 1,000 calm generations, a spell of hard times, 500 calm gene
 - More things to talk about than there are words.
 - Two-word sentences: direction and distance. Does anything like grammar appear?
 - Let listeners remember who lied to them.
+- From the owner (2027-01-02), to ponder next visit: words or noises of different lengths, and more things to name, e.g. north-west.
+  - Things to test: is "north-west" built from the words for north and west, or does it get a word of its own? Do common things get short words? That probably needs longer noises to cost something or to get misheard.
+  - Careful: more directions or longer words change the saved format, so old worlds must still load.
