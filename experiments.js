@@ -21,3 +21,17 @@ console.log('one tongue',one,'of 100; an existing dialect',win[0],'; a new mix',
 console.log('--- rivals');
 for(const share of [0.3,0,-0.3,-1]){let m=0,n=0;for(let s=1;s<=30;s++){const W=makeWorld({seed:s});run(W,1000);W.opt.share=share;run(W,500);for(let i=0;i<500;i++){W.step();m+=W.understood.reduce((a,b)=>a+b)/3;n++}}console.log('share',share,'understood',(100*m/n).toFixed(1))}
 {const W=makeWorld({seed:2});run(W,1000);W.opt.share=-1;for(let i=0;i<10;i++){run(W,i<5?5:100);console.log(W.gen,u(W),book(W,0),W.phrasebook(0).map(p=>p.agree.toFixed(1)).join(','))}}
+console.log('--- after hard times: words kept (chance is 16.7%)');
+{const words=(W,v)=>W.phrasebook(v).map(p=>p.word);
+const trial=(len,share,wipe)=>{let same=0,n=0,said=0;
+  for(let s=1;s<=100;s++){const W=makeWorld({seed:s});run(W,1000);const before=[0,1,2].map(v=>words(W,v));
+    W.opt.share=share;run(W,len);
+    W.valleys.forEach((pop,v)=>before[v].forEach((w,d)=>said+=pop.filter(c=>c.say[d]===w).length/pop.length));
+    for(const pop of W.valleys)for(const c of pop){
+      if(wipe==='speakers')c.say=c.say.map(()=>Math.floor(W.R()*WORDS.length));
+      if(wipe==='listeners')c.hear=c.hear.map(()=>Math.floor(W.R()*4));}
+    W.opt.share=1;run(W,500);
+    for(let v=0;v<3;v++)words(W,v).forEach((w,d)=>{n++;if(w===before[v][d])same++});}
+  return'kept '+(100*same/n).toFixed(1)+', speakers still saying the old word at the end of the spell '+(100*said/n).toFixed(1)};
+for(const len of [10,20,50,100,300,1000])console.log('hard',len,trial(len,-1),'| calm',trial(len,1));
+for(const len of [10,20,30,50])for(const wipe of ['speakers','listeners'])console.log('hard',len,'wipe',wipe,trial(len,-1,wipe));}
