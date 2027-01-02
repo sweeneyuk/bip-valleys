@@ -17,8 +17,10 @@ const state=async()=>(await fetch(url)).json();
   fs.writeFileSync(path.join(dir,'world.json'),JSON.stringify({gen:W.gen,valleys:W.valleys,understood:W.understood,opt:W.opt,history:[],chronicle:[],known,born:123}));
   const press=()=>fetch(url.replace('state','do/rivals'),{method:'POST',headers:{'x-bip':'1'}});
   p=start();await sleep(500);assert.strictEqual((await state()).born,123,'old save was not loaded');
-  await press();await press();await sleep(500);
-  const told=(await state()).chronicle.filter(e=>/since before the hard times: [0-4] of 4/.test(e.text));
+  await press();await press();
+  let told=[];                               // the world is random after loading, so wait for each valley to settle
+  for(let i=0;i<300&&told.length<3;i++){await sleep(100);
+    told=(await state()).chronicle.filter(e=>/since before the hard times: [0-4] of 4/.test(e.text))}
   p.kill('SIGTERM');assert.strictEqual(told.length,3,'expected one recovery line per valley');
   console.log('OK');
 })().catch(e=>{console.error(e);process.exit(1)});

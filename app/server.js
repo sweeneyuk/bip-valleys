@@ -66,7 +66,8 @@ const actions={
   passes(){W.opt.migration=W.opt.migration?0:0.02;note(W.opt.migration?'The passes open. Walkers cross between valleys.':'Snow closes the passes.')},
   rivals(){W.opt.share=W.opt.share<0?1:-1;
     // remember the old words; a valley that never recovered from the last spell keeps the older memory
-    if(W.opt.share<0) before=before.map((b,v)=>b||(settled(v)?W.phrasebook(v).map(p=>p.word):null));
+    // `known` holds the last settled word, so a valley that happens to be mid-change still gets remembered
+    if(W.opt.share<0) before=before.map((b,v)=>b||([0,1,2,3].every(d=>known[v][d]!=null)?known[v].slice():null));
    note(W.opt.share<0?'Hard times: now it pays to send others the wrong way.':'Plenty returns: food found is food shared.')},
   reset(){fresh();save()},
 };

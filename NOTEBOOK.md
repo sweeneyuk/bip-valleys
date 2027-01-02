@@ -28,6 +28,7 @@ Method: 100 worlds, 1,000 calm generations, a spell of hard times, 500 calm gene
 - At 10 generations it is the other way round: speakers still remember, and wiping them hurts (78% to 69%).
 - Also: languages drift in peacetime. After 1,000 calm generations only 69% of words are unchanged.
 - Added to the world: when a valley settles again after hard times, the chronicle says how many of its four words are unchanged. Worlds saved before this load as before; one already in hard times at the update gets no line for that spell.
+- My first version of that line failed in GitHub's build after passing here: a valley that happened to be mid-change when hard times began was not remembered. It now keeps each valley's last settled words, and the test waits for recovery instead of assuming half a second is enough (40 runs in a row passed).
 
 ## Ideas to try
 - Do dialects merge at higher crossing rates? Where is the tipping point?
